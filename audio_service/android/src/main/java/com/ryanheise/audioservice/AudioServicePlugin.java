@@ -1074,7 +1074,7 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
             case RatingCompat.RATING_3_STARS:
             case RatingCompat.RATING_4_STARS:
             case RatingCompat.RATING_5_STARS:
-                raw.put("value", rating.getStarRating());
+                raw.put("value", Math.round(rating.getStarRating()));
                 break;
             case RatingCompat.RATING_HEART:
                 raw.put("value", rating.hasHeart());
