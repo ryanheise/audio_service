@@ -2,6 +2,7 @@
 
 * Fix AudioServicePlugin not reporting playing state to iOS versions >= 13.0 (@marckornberger).
 * Fix deprecated initWithImage (@SoWrongImRight).
+* Fix Android KEYCODE_MEDIA_PLAY/PAUSE toggling instead of playing/pausing (@thenanosoft).
 
 ## 0.18.19
 

@@ -971,10 +971,20 @@ public class AudioService extends MediaBrowserServiceCompat {
                 // around this, we make PLAY and PAUSE actions use different keycodes:
                 // KEYCODE_BYPASS_PLAY/PAUSE. Now if we get KEYCODE_MEDIA_PLAY/PUASE
                 // we know it is actually a media button press.
+                //
+                // A genuine KEYCODE_MEDIA_PLAY or KEYCODE_MEDIA_PAUSE (sent by
+                // Bluetooth AVRCP headsets, car kits and earbuds with in-ear
+                // detection) states what the user wants, so it plays or
+                // pauses rather than toggling. Toggling would make PAUSE start
+                // a paused player and PLAY pause a playing one.
+                case KeyEvent.KEYCODE_MEDIA_PLAY:
+                    onPlay();
+                    break;
+                case KeyEvent.KEYCODE_MEDIA_PAUSE:
+                    onPause();
+                    break;
                 case KeyEvent.KEYCODE_MEDIA_NEXT:
                 case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
-                case KeyEvent.KEYCODE_MEDIA_PLAY:
-                case KeyEvent.KEYCODE_MEDIA_PAUSE:
                     // These are the "genuine" media button click events
                 case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
                 case KeyEvent.KEYCODE_HEADSETHOOK:
