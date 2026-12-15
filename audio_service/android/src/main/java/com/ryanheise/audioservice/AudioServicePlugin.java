@@ -143,6 +143,10 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
         bootTime = System.currentTimeMillis() - SystemClock.elapsedRealtime();
     }
 
+    static AudioService.ServiceListener liveServiceListener() {
+        return audioHandlerInterface;
+    }
+
     static AudioHandlerInterface audioHandlerInterface() throws Exception {
         if (audioHandlerInterface == null) throw new Exception("Background audio task not running");
         return audioHandlerInterface;
