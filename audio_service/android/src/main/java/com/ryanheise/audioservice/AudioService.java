@@ -305,6 +305,12 @@ public class AudioService extends MediaBrowserServiceCompat {
     public void onCreate() {
         super.onCreate();
         instance = this;
+        // onDestroy() clears the static listener. If an activity re-attached to the
+        // cached FlutterEngine before that (e.g. the app was reopened right after
+        // being swiped away), the engine is kept and init() is never called again,
+        // so media button / notification callbacks would go nowhere. Recover the
+        // handler of the live engine.
+        if (listener == null) listener = AudioServicePlugin.liveServiceListener();
         repeatMode = 0;
         shuffleMode = 0;
         notificationCreated = false;
