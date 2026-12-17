@@ -22,7 +22,6 @@ build/
 .project
 .classpath
 .settings/
-.vscode/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -97,6 +96,7 @@ GeneratedPluginRegistrant.*
 !default.mode2v3
 !default.perspectivev3
 # Include only root vscode launch configurations
-/.vscode/**
 !/.vscode/
 !/.vscode/launch.json
+config.bat
+node_modules

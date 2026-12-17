@@ -4028,6 +4028,7 @@ class _HandlerCallbacks extends AudioHandlerCallbacks {
           (await handlerFuture).subscribeToChildren(parentMediaId);
       childrenSubscription.listen((Map<String, dynamic>? options) {
         // Notify clients that the children of [parentMediaId] have changed.
+        // Keep null options as null (Android one-arg notify). Do not send {}.
         _platform.notifyChildrenChanged(NotifyChildrenChangedRequest(
           parentMediaId: parentMediaId,
           options: options,
