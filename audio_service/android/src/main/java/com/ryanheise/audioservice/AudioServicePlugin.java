@@ -942,10 +942,24 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
                     break;
                 }
                 case "notifyChildrenChanged": {
-                    String parentMediaId = (String)args.get("parentMediaId");
-                    Map<?, ?> options = (Map<?, ?>)args.get("options");
-                    AudioService.instance.notifyChildrenChanged(parentMediaId, mapToBundle(options));
-                    result.success(null);
+                    try {
+                        String parentMediaId = (String)args.get("parentMediaId");
+                        if (AudioService.instance == null || parentMediaId == null) {
+                            result.success(null);
+                            break;
+                        }
+                        Map<?, ?> options = (Map<?, ?>)args.get("options");
+                        Bundle extras = mapToBundle(options);
+                        if (extras == null) {
+                            // One-arg notifies every subscriber. Two-arg rejects a null Bundle.
+                            AudioService.instance.notifyChildrenChanged(parentMediaId);
+                        } else {
+                            AudioService.instance.notifyChildrenChanged(parentMediaId, extras);
+                        }
+                        result.success(null);
+                    } catch (Exception e) {
+                        result.error("UNEXPECTED_ERROR", "Unexpected error", Log.getStackTraceString(e));
+                    }
                     break;
                 }
                 case "androidForceEnableMediaButtons": {
