@@ -2,6 +2,7 @@
 
 * Fix AudioServicePlugin not reporting playing state to iOS versions >= 13.0 (@marckornberger).
 * Fix deprecated initWithImage (@SoWrongImRight).
+* Keep custom actions from replacing unavailable skip buttons on Android 13+ and Android Auto (@23doors).
 
 ## 0.18.19
 
