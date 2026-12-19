@@ -273,6 +273,7 @@ public class AudioService extends MediaBrowserServiceCompat {
     private List<NotificationCompat.Action> nativeActions = new ArrayList<>();
     private List<PlaybackStateCompat.CustomAction> customActions = new ArrayList<>();
     private int[] compactActionIndices;
+    private boolean skipSlotsReserved;
     private MediaMetadataCompat mediaMetadata;
     private Bitmap artBitmap;
     private String notificationChannelId;
@@ -549,6 +550,16 @@ public class AudioService extends MediaBrowserServiceCompat {
             Bundle extras = new Bundle();
             extras.putString(MediaConstants.PLAYBACK_STATE_EXTRAS_KEY_MEDIA_ID, mediaMetadata.getDescription().getMediaId());
             stateBuilder.setExtras(extras);
+        }
+
+        // Keep custom actions in place at either end of the queue on Android 13+ and Android Auto.
+        boolean reserveSkipSlots = (actionBits & (PlaybackStateCompat.ACTION_SKIP_TO_NEXT | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS)) != 0;
+        if (reserveSkipSlots != skipSlotsReserved) {
+            Bundle extras = new Bundle();
+            extras.putBoolean(MediaConstants.SESSION_EXTRAS_KEY_SLOT_RESERVATION_SKIP_TO_NEXT, reserveSkipSlots);
+            extras.putBoolean(MediaConstants.SESSION_EXTRAS_KEY_SLOT_RESERVATION_SKIP_TO_PREV, reserveSkipSlots);
+            mediaSession.setExtras(extras);
+            skipSlotsReserved = reserveSkipSlots;
         }
 
         mediaSession.setPlaybackState(stateBuilder.build());
