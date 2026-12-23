@@ -65,6 +65,7 @@ public class AudioService extends MediaBrowserServiceCompat {
     public static final String CUSTOM_ACTION_STOP = "com.ryanheise.audioservice.action.STOP";
     public static final String CUSTOM_ACTION_FAST_FORWARD = "com.ryanheise.audioservice.action.FAST_FORWARD";
     public static final String CUSTOM_ACTION_REWIND = "com.ryanheise.audioservice.action.REWIND";
+    public static final String EXTRA_NOTIFICATION_ACTION = "com.ryanheise.audioservice.extra.NOTIFICATION_ACTION";
     private static final String BROWSABLE_ROOT_ID = "root";
     private static final String RECENT_ROOT_ID = "recent";
     // See the comment in onMediaButtonEvent to understand how the BYPASS keycodes work.
@@ -477,17 +478,19 @@ public class AudioService extends MediaBrowserServiceCompat {
     }
 
     PendingIntent buildMediaButtonPendingIntent(long action) {
-        int keyCode = toKeyCode(action);
-        if (keyCode == KeyEvent.KEYCODE_UNKNOWN)
-            return null;
+        // Notification buttons dispatch a custom broadcast straight to the service's
+        // playback callbacks instead of simulating media key events. Simulated keys
+        // are dropped before reaching the media session on Android 14+ (KEYCODE_MUTE
+        // is not in KeyEvent.isMediaSessionKey's whitelist) and by some OEM
+        // notification implementations (e.g. Meizu), which left the play button dead.
         Intent intent = new Intent(this, MediaButtonReceiver.class);
-        intent.setAction(Intent.ACTION_MEDIA_BUTTON);
-        intent.putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
-        int flags = 0;
+        intent.setAction(MediaButtonReceiver.ACTION_NOTIFICATION_ACTION);
+        intent.putExtra(EXTRA_NOTIFICATION_ACTION, action);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) {
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }
-        return PendingIntent.getBroadcast(this, keyCode, intent, flags);
+        return PendingIntent.getBroadcast(this, (int)action, intent, flags);
     }
 
     PendingIntent buildDeletePendingIntent() {
@@ -565,7 +568,7 @@ public class AudioService extends MediaBrowserServiceCompat {
         if (oldProcessingState != AudioProcessingState.idle && processingState == AudioProcessingState.idle) {
             // TODO: Handle completed state as well?
             stop();
-        } else if (processingState != AudioProcessingState.idle && notificationChanged) {
+        } else if (processingState != AudioProcessingState.idle && (notificationChanged || wasPlaying != playing)) {
             updateNotification();
         }
     }
@@ -680,6 +683,27 @@ public class AudioService extends MediaBrowserServiceCompat {
     public void handleDeleteNotification() {
         if (listener == null) return;
         listener.onClose();
+    }
+
+    public void handleNotificationAction(long action) {
+        if (listener == null || mediaSessionCallback == null) return;
+        if (action == PlaybackStateCompat.ACTION_PLAY) {
+            mediaSessionCallback.onPlay();
+        } else if (action == PlaybackStateCompat.ACTION_PAUSE) {
+            mediaSessionCallback.onPause();
+        } else if (action == PlaybackStateCompat.ACTION_PLAY_PAUSE) {
+            listener.onClick(MediaButton.media);
+        } else if (action == PlaybackStateCompat.ACTION_STOP) {
+            mediaSessionCallback.onStop();
+        } else if (action == PlaybackStateCompat.ACTION_FAST_FORWARD) {
+            mediaSessionCallback.onFastForward();
+        } else if (action == PlaybackStateCompat.ACTION_REWIND) {
+            mediaSessionCallback.onRewind();
+        } else if (action == PlaybackStateCompat.ACTION_SKIP_TO_NEXT) {
+            listener.onClick(MediaButton.next);
+        } else if (action == PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS) {
+            listener.onClick(MediaButton.previous);
+        }
     }
 
 
