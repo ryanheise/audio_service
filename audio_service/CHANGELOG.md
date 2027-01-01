@@ -2,6 +2,7 @@
 
 * Fix AudioServicePlugin not reporting playing state to iOS versions >= 13.0 (@marckornberger).
 * Fix deprecated initWithImage (@SoWrongImRight).
+* Fix Android PlatformException when notifyChildrenChanged is called with null options (@Nafis71).
 
 ## 0.18.19
 
